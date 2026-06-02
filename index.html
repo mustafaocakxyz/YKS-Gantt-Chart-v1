@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YKS Çalışma Takvimi - Gantt Chart</title>
+    <style>
+        :root {
+            --bg-color: #1a1e29;
+            --card-bg: #222836;
+            --text-color: #a0aec0;
+            --text-light: #ffffff;
+            --grid-line: #2d3748;
+            --col-gap: 12px;
+            
+            /* Renk Grupları (Giriş / Yoğun Çalışma) */
+            --color-paragraf-start: #38bdf8;
+            --color-paragraf-end: #0284c7;
+            
+            --color-mat-start: #a3e635;
+            --color-mat-end: #166534;
+            
+            --color-ayt-start: #fde047;
+            --color-ayt-end: #ea580c;
+            
+            --color-fen-start: #c084fc;
+            --color-fen-end: #581c87;
+            
+            --color-sosyal-start: #f472b6;
+            --color-sosyal-end: #9d174d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            background-color: rgba(34, 40, 54, 0.6);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Gantt Grid Yapısı */
+        .gantt-grid {
+            display: grid;
+            grid-template-columns: 160px repeat(12, 1fr);
+            row-gap: 14px;
+            column-gap: var(--col-gap);
+            position: relative;
+        }
+
+        /* Başlıklar (Aylar ve Sol Üst Köşe) */
+        .grid-header {
+            background-color: var(--card-bg);
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .grid-header.program-title {
+            color: var(--text-light);
+            background: linear-gradient(135deg, #2e3748, #222836);
+        }
+
+        /* Ders İsimleri Hücreleri */
+        .subject-label {
+            background-color: var(--card-bg);
+            padding: 14px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            color: var(--text-light);
+            border: 1px solid rgba(255,255,255,0.02);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Timeline Satır Alanı (12 Ayı kaplar) */
+        .timeline-row {
+            grid-column: span 12;
+            background-color: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0;
+            height: 48px;
+            border: 1px solid rgba(255,255,255,0.03);
+            overflow: hidden;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .timeline-row:hover {
+            overflow: visible;
+            border-color: var(--glow-start);
+            box-shadow:
+                0 0 8px var(--glow-start),
+                0 0 18px var(--glow-end);
+        }
+
+        .timeline-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 0 12px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* İlerleme Çubukları Tabanı */
+        .bar {
+            height: 32px;
+            border-radius: 16px;
+            display: flex;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: all 0.3s ease;
+        }
+
+        /* Giriş / Hafif Tempo Bölümü */
+        .bar-start {
+            height: 100%;
+            border-top-left-radius: 16px;
+            border-bottom-left-radius: 16px;
+            border-top-right-radius: 16px;
+            border-bottom-right-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Yoğun Çalışma / Tekrar Bölümü */
+        .bar-end {
+            height: 100%;
+            flex-grow: 1;
+            border-top-left-radius: 16px;
+            border-bottom-left-radius: 16px;
+            border-top-right-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+
+        /* Arka Plandaki Dikey Ay Çizgileri */
+        .grid-lines {
+            position: absolute;
+            top: 50px;
+            bottom: 0;
+            left: calc(160px + var(--col-gap));
+            right: 0;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            column-gap: var(--col-gap);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-line {
+            border-right: 1px dashed rgba(45, 55, 72, 0.5);
+            height: 100%;
+        }
+
+        .grid-line:last-child {
+            border-right: none;
+        }
+
+        /* Alt Bilgi / Legend Alanı */
+        .gantt-footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            border-top: 1px solid var(--grid-line);
+            padding-top: 20px;
+        }
+
+        .legends {
+            display: flex;
+            gap: 24px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Responsive Düzen Ayarı */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { overflow-x: auto; padding: 12px; }
+            .gantt-grid { width: 900px; }
+            .grid-lines { width: 900px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="gantt-grid" id="ganttGrid">
+        </div>
+    
+    <div class="gantt-footer">
+        <div class="legends">
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #a3e635;"></span>
+                <span>Hafif Tempo / Giriş</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #166534;"></span>
+                <span>Yoğun Çalışma / Tekrar</span>
+            </div>
+        </div>
+        <div>YKS Çalışma Takvimi</div>
+    </div>
+</div>
+
+<script>
+    // Grafik Verisi ve Zaman Aralıkları (12 Ay üzerinden yüzdelik başlangıç ve bitişler)
+    const months = ["Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran"];
+    
+    const data = [
+        { subject: "Paragraf", start: 0, mid: 4, end: 100, colors: ["var(--color-ayt-start)", "var(--color-ayt-end)"] },
+        { subject: "TYT Matematik", start: 0, mid: 17, end: 100, colors: ["var(--color-paragraf-start)", "var(--color-paragraf-end)"] },
+        { subject: "TYT Geometri", start: 17, mid: 26, end: 100, colors: ["var(--color-paragraf-start)", "var(--color-paragraf-end)"] },
+        { subject: "AYT Matematik", start: 26, mid: 40, end: 100, colors: ["var(--color-fen-start)", "var(--color-fen-end)"] },
+        { subject: "AYT Geometri", start: 39, mid: 45, end: 100, colors: ["var(--color-fen-start)", "var(--color-fen-end)"] },
+        { subject: "Fizik", start: 45, mid: 56, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
+        { subject: "Kimya", start: 56, mid: 68, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
+        { subject: "Biyoloji", start: 68, mid: 78, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
+        { subject: "Dil Bilgisi", start: 78, mid: 82, end: 100, colors: ["var(--color-sosyal-start)", "var(--color-sosyal-end)"] },
+        { subject: "TYT Sosyal", start: 81, mid: 85, end: 100, colors: ["var(--color-sosyal-start)", "var(--color-sosyal-end)"] }
+    ];
+
+    const grid = document.getElementById('ganttGrid');
+
+    function resolveCssColor(colorRef) {
+        const match = colorRef.match(/var\((--[^)]+)\)/);
+        if (!match) return colorRef;
+        return getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
+    }
+
+    // 1. Üst Başlıkları Oluştur (PROGRAM + Aylar)
+    const mainTitle = document.createElement('div');
+    mainTitle.className = 'grid-header program-title';
+    mainTitle.innerText = 'DERS / AY';
+    grid.appendChild(mainTitle);
+
+    months.forEach(month => {
+        const header = document.createElement('div');
+        header.className = 'grid-header';
+        header.innerText = month;
+        grid.appendChild(header);
+    });
+
+    // 2. Arka Plandaki Kılavuz Çizgilerini Ekle
+    const gridLinesContainer = document.createElement('div');
+    gridLinesContainer.className = 'grid-lines';
+    for(let i=0; i<12; i++) {
+        const line = document.createElement('div');
+        line.className = 'grid-line';
+        gridLinesContainer.appendChild(line);
+    }
+    grid.appendChild(gridLinesContainer);
+
+    // 3. Ders Satırlarını ve İlerleme Barlarını İnşa Et
+    data.forEach(item => {
+        // Sol taraftaki Ders İsmi hücresi
+        const label = document.createElement('div');
+        label.className = 'subject-label';
+        label.innerText = item.subject;
+        grid.appendChild(label);
+
+        // Sağ taraftaki Timeline hücresi
+        const row = document.createElement('div');
+        row.className = 'timeline-row';
+        row.style.setProperty('--glow-start', resolveCssColor(item.colors[0]));
+        row.style.setProperty('--glow-end', resolveCssColor(item.colors[1]));
+
+        const inner = document.createElement('div');
+        inner.className = 'timeline-inner';
+        row.appendChild(inner);
+
+        const track = document.createElement('div');
+        track.className = 'timeline-track';
+        inner.appendChild(track);
+
+        // Renkli İlerleme Çubuğu (Gantt Bar)
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        
+        // Konumlandırma Hesaplamaları
+        const totalWidth = item.end - item.start;
+        const startPhaseWidth = ((item.mid - item.start) / totalWidth) * 100;
+
+        bar.style.left = `${item.start}%`;
+        bar.style.width = `${totalWidth}%`;
+
+        // İç hafif tempo (Açık renk) kısmı
+        const barStart = document.createElement('div');
+        barStart.className = 'bar-start';
+        barStart.style.backgroundColor = item.colors[0];
+        barStart.style.width = `${startPhaseWidth}%`;
+
+        // İç yoğun çalışma (Koyu renk) kısmı
+        const barEnd = document.createElement('div');
+        barEnd.className = 'bar-end';
+        barEnd.style.backgroundColor = item.colors[1];
+
+        // Parçaları birleştirme
+        bar.appendChild(barStart);
+        bar.appendChild(barEnd);
+        track.appendChild(bar);
+        grid.appendChild(row);
+    });
+</script>
+
+</body>
+</html>
