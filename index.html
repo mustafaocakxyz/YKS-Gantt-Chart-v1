@@ -195,6 +195,33 @@
             border-right: none;
         }
 
+        .steps-overlay {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: calc(160px + var(--col-gap));
+            right: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .step-column {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: calc(var(--start) * 1%);
+            width: calc((var(--end) - var(--start)) * 1%);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 220ms ease;
+        }
+
+        .step-column.visible {
+            transform: scaleX(1);
+        }
+
         /* Alt Bilgi / Legend Alanı */
         .gantt-footer {
             margin-top: 30px;
@@ -261,14 +288,14 @@
     const data = [
         { subject: "Paragraf", start: 0, mid: 4, end: 100, colors: ["var(--color-ayt-start)", "var(--color-ayt-end)"] },
         { subject: "TYT Matematik", start: 0, mid: 17, end: 100, colors: ["var(--color-paragraf-start)", "var(--color-paragraf-end)"] },
-        { subject: "TYT Geometri", start: 17, mid: 26, end: 100, colors: ["var(--color-paragraf-start)", "var(--color-paragraf-end)"] },
-        { subject: "AYT Matematik", start: 26, mid: 40, end: 100, colors: ["var(--color-fen-start)", "var(--color-fen-end)"] },
-        { subject: "AYT Geometri", start: 39, mid: 45, end: 100, colors: ["var(--color-fen-start)", "var(--color-fen-end)"] },
-        { subject: "Fizik", start: 45, mid: 56, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
-        { subject: "Kimya", start: 56, mid: 68, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
-        { subject: "Biyoloji", start: 68, mid: 78, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
-        { subject: "Dil Bilgisi", start: 78, mid: 82, end: 100, colors: ["var(--color-sosyal-start)", "var(--color-sosyal-end)"] },
-        { subject: "TYT Sosyal", start: 81, mid: 85, end: 100, colors: ["var(--color-sosyal-start)", "var(--color-sosyal-end)"] }
+        { subject: "TYT Geometri", start: 17, mid: 24, end: 100, colors: ["var(--color-paragraf-start)", "var(--color-paragraf-end)"] },
+        { subject: "AYT Matematik", start: 24, mid: 35, end: 100, colors: ["var(--color-fen-start)", "var(--color-fen-end)"] },
+        { subject: "AYT Geometri", start: 35, mid: 42, end: 100, colors: ["var(--color-fen-start)", "var(--color-fen-end)"] },
+        { subject: "Fizik", start: 42, mid: 54, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
+        { subject: "Kimya", start: 54, mid: 66, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
+        { subject: "Biyoloji", start: 66, mid: 76, end: 100, colors: ["var(--color-mat-start)", "var(--color-mat-end)"] },
+        { subject: "Dil Bilgisi", start: 76, mid: 80, end: 100, colors: ["var(--color-sosyal-start)", "var(--color-sosyal-end)"] },
+        { subject: "TYT Sosyal", start: 80, mid: 84, end: 100, colors: ["var(--color-sosyal-start)", "var(--color-sosyal-end)"] }
     ];
 
     const grid = document.getElementById('ganttGrid');
@@ -278,6 +305,21 @@
         if (!match) return colorRef;
         return getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
     }
+
+    const stepColumns = [
+        { start: 0, end: 5 },
+        { start: 5, end: 11 },
+        { start: 11, end: 18 },
+        { start: 18, end: 24 },
+        { start: 24, end: 35.1 },
+        { start: 35.1, end: 42.1 },
+        { start: 42.1, end: 53.7 },
+        { start: 53.7, end: 65.8 },
+        { start: 65.8, end: 75.7 },
+        { start: 75.7, end: 79.5 },
+        { start: 79.5, end: 83.5 },
+        { start: 83.5, end: 100 }
+    ];
 
     // 1. Üst Başlıkları Oluştur (PROGRAM + Aylar)
     const mainTitle = document.createElement('div');
@@ -301,6 +343,55 @@
         gridLinesContainer.appendChild(line);
     }
     grid.appendChild(gridLinesContainer);
+
+    const stepsOverlay = document.createElement('div');
+    stepsOverlay.className = 'steps-overlay';
+    const stepEls = [];
+    stepColumns.forEach((col, idx) => {
+        const el = document.createElement('div');
+        el.className = 'step-column';
+        el.dataset.step = String(idx);
+        el.style.setProperty('--start', String(col.start));
+        el.style.setProperty('--end', String(col.end));
+        stepsOverlay.appendChild(el);
+        stepEls.push(el);
+    });
+    grid.appendChild(stepsOverlay);
+
+    function setStepsVisible(visible) {
+        stepEls.forEach((el) => el.classList.toggle('visible', visible));
+    }
+
+    function toggleSteps() {
+        const anyVisible = stepEls.some((el) => el.classList.contains('visible'));
+        setStepsVisible(!anyVisible);
+    }
+
+    function setStepVisible(stepIdx, visible) {
+        const el = stepEls[stepIdx];
+        if (!el) return;
+        el.classList.toggle('visible', visible);
+    }
+
+    function toggleStep(stepIdx) {
+        const el = stepEls[stepIdx];
+        if (!el) return;
+        el.classList.toggle('visible');
+    }
+
+    window.setStepsVisible = setStepsVisible;
+    window.toggleSteps = toggleSteps;
+    window.setStepVisible = setStepVisible;
+    window.toggleStep = toggleStep;
+
+    document.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (key === 'v') toggleSteps();
+
+        const keyMap = ['1','2','3','4','5','6','7','8','9','0','-','k'];
+        const idx = keyMap.indexOf(key);
+        if (idx !== -1) toggleStep(idx);
+    });
 
     // 3. Ders Satırlarını ve İlerleme Barlarını İnşa Et
     data.forEach(item => {
