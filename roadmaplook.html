@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YKS Çalışma | Yol Haritası</title>
+    <style>
+        :root {
+            --color-paragraf-start: #38bdf8;
+            --color-paragraf-end: #0284c7;
+            --color-mat-start: #a3e635;
+            --color-mat-end: #166534;
+            --color-ayt-start: #fde047;
+            --color-ayt-end: #ea580c;
+            --color-fen-start: #c084fc;
+            --color-fen-end: #581c87;
+            --color-sosyal-start: #f472b6;
+            --color-sosyal-end: #9d174d;
+
+            --bg-color: #1a1e29;
+            --section-bg: rgba(34, 40, 54, 0.6);
+            --card-bg: #222836;
+            --text-color: #a0aec0;
+            --text-light: #ffffff;
+            --header-start: #2e3748;
+            --header-end: #222836;
+            --border-subtle: rgba(255, 255, 255, 0.05);
+            --border-card: rgba(255, 255, 255, 0.04);
+            --header-border: rgba(255, 255, 255, 0.06);
+            --duration-bg: rgba(15, 23, 42, 0.5);
+            --duration-border: rgba(255, 255, 255, 0.06);
+            --shadow-section: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --shadow-item: 2px 2px 8px rgba(0, 0, 0, 0.2);
+            --step-label-color: var(--color-ayt-start);
+            --path-color: rgba(160, 174, 192, 0.45);
+        }
+
+        html.light {
+            --bg-color: #f1f5f9;
+            --section-bg: rgba(255, 255, 255, 0.92);
+            --card-bg: #ffffff;
+            --text-color: #64748b;
+            --text-light: #1e293b;
+            --header-start: #e2e8f0;
+            --header-end: #f8fafc;
+            --border-subtle: rgba(0, 0, 0, 0.08);
+            --border-card: rgba(0, 0, 0, 0.06);
+            --header-border: rgba(0, 0, 0, 0.08);
+            --duration-bg: #f1f5f9;
+            --duration-border: rgba(0, 0, 0, 0.08);
+            --shadow-section: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-item: 2px 2px 8px rgba(0, 0, 0, 0.06);
+            --step-label-color: #ea580c;
+            --path-color: rgba(100, 116, 139, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            padding: 40px 20px 60px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 36px;
+            color: var(--text-light);
+        }
+
+        .roadmap {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+        }
+
+        .zig-block {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .zig-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: start;
+            gap: 0;
+        }
+
+        .roadmap-card {
+            background-color: var(--section-bg);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow-section);
+            border: 1px solid var(--border-subtle);
+            min-width: 0;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .roadmap-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--header-start), var(--header-end));
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--header-border);
+            margin-bottom: 14px;
+        }
+
+        .roadmap-header .step {
+            justify-self: start;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--step-label-color);
+        }
+
+        .roadmap-header .phase {
+            justify-self: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        .roadmap-header .days {
+            justify-self: end;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-color);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .roadmap-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .roadmap-item {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-item);
+            transition: background-color 0.3s ease, border-color 0.25s ease;
+        }
+
+        .roadmap-item .accent {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .roadmap-item .subject {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-light);
+            padding-left: 6px;
+            line-height: 1.3;
+        }
+
+        .roadmap-item .duration {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-color);
+            background: var(--duration-bg);
+            padding: 4px 10px;
+            border-radius: 16px;
+            border: 1px solid var(--duration-border);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .roadmap-item[data-subject="mat"] .accent {
+            background: linear-gradient(180deg, var(--color-paragraf-start), var(--color-paragraf-end));
+        }
+
+        .roadmap-item[data-subject="paragraf"] .accent {
+            background: linear-gradient(180deg, var(--color-ayt-start), var(--color-ayt-end));
+        }
+
+        .roadmap-item[data-subject="ayt"] .accent {
+            background: linear-gradient(180deg, var(--color-fen-start), var(--color-fen-end));
+        }
+
+        .roadmap-item[data-subject="fen"] .accent {
+            background: linear-gradient(180deg, var(--color-mat-start), var(--color-mat-end));
+        }
+
+        .roadmap-item[data-subject="sosyal"] .accent {
+            background: linear-gradient(180deg, var(--color-sosyal-start), var(--color-sosyal-end));
+        }
+
+        .roadmap-item[data-subject="deneme"] .accent {
+            background: linear-gradient(180deg, #94a3b8, #475569);
+        }
+
+        .connector-h {
+            align-self: center;
+            width: 28px;
+            height: 3px;
+            background: var(--path-color);
+            border-radius: 2px;
+            margin-top: 48px;
+        }
+
+        .connector-v-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            height: 36px;
+            margin: 4px 0;
+        }
+
+        .connector-v-wrap.align-left .connector-v {
+            grid-column: 1;
+            justify-self: center;
+        }
+
+        .connector-v-wrap.align-right .connector-v {
+            grid-column: 3;
+            justify-self: center;
+        }
+
+        .connector-v {
+            width: 3px;
+            height: 100%;
+            background: var(--path-color);
+            border-radius: 2px;
+        }
+
+        .hint {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-color);
+        }
+
+        @media (max-width: 900px) {
+            .zig-row {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .connector-h {
+                display: none;
+            }
+
+            .connector-v-wrap {
+                display: none;
+            }
+
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <h1 class="page-title">YKS Çalışma Yol Haritası</h1>
+    <div class="roadmap" id="roadmap"></div>
+    <p class="hint">Karanlık / aydınlık mod için <kbd>m</kbd></p>
+</div>
+
+<script>
+    const steps = [
+        {
+            step: 'Adım 0',
+            days: '1 - 16. Günler',
+            phase: 'Temel Atma',
+            items: [
+                ['TYT Matematik', '5 saat'],
+                ['Paragraf', '2 saat']
+            ]
+        },
+        {
+            step: 'Adım 1',
+            days: '17 - 30. Günler',
+            phase: 'İlk 12 Konu + Paragraf',
+            items: [
+                ['TYT Matematik', '5.5 saat'],
+                ['Paragraf', '1.5 saat']
+            ]
+        },
+        {
+            step: 'Adım 2',
+            days: '31 - 60. Günler',
+            phase: 'TYT Matematik Bitir',
+            items: [
+                ['TYT Matematik', '6 saat'],
+                ['Paragraf', '1.5 saat']
+            ]
+        },
+        {
+            step: 'Adım 3',
+            days: '61 - 80. Günler',
+            phase: 'TYT Geometri Çalışması',
+            items: [
+                ['TYT Geometri', '5 saat'],
+                ['Paragraf', '1 saat'],
+                ['TYT Matematik', '2 saat']
+            ]
+        },
+        {
+            step: 'Adım 4',
+            days: '81 - 120. Günler',
+            phase: 'AYT Matematik Çalışması',
+            items: [
+                ['AYT Matematik', '6 saat'],
+                ['Paragraf', '1 saat'],
+                ['TYT Matematik + Geometri', '2 saat']
+            ]
+        },
+        {
+            step: 'Adım 5',
+            days: '121 - 140. Günler',
+            phase: 'AYT Geometri Çalışması',
+            items: [
+                ['AYT Geometri', '4 saat'],
+                ['AYT Matematik', '2 saat'],
+                ['Paragraf', '1 saat'],
+                ['TYT Matematik + Geometri', '2 saat']
+            ]
+        },
+        {
+            step: 'Adım 6',
+            days: '141 - 180. Günler',
+            phase: 'Fizik (TYT + AYT) Çalışması',
+            items: [
+                ['TYT - AYT Fizik Çalışması', '5 saat'],
+                ['TYT Matematik + Geometri', '2 saat'],
+                ['AYT Matematik + Geometri', '2 saat'],
+                ['Paragraf', '1 saat']
+            ]
+        },
+        {
+            step: 'Adım 7',
+            days: '181 - 220. Günler',
+            phase: 'Kimya (TYT + AYT) Çalışması',
+            items: [
+                ['TYT - AYT Kimya Çalışması', '4.5 saat'],
+                ['TYT Matematik + Geometri', '1.5 saat'],
+                ['AYT Matematik + Geometri', '2 saat'],
+                ['Paragraf', '1 saat'],
+                ['TYT - AYT Fizik Rutin', '1 saat']
+            ]
+        },
+        {
+            step: 'Adım 8',
+            days: '221 - 255. Günler',
+            phase: 'Biyoloji (TYT + AYT) Çalışması',
+            items: [
+                ['TYT - AYT Biyoloji Çalışması', '4 saat'],
+                ['TYT Matematik + Geometri', '1.5 saat'],
+                ['AYT Matematik + Geometri', '1.5 saat'],
+                ['Paragraf', '1 saat'],
+                ['TYT - AYT Fizik Rutin', '1 saat'],
+                ['TYT - AYT Kimya Rutin', '1 saat']
+            ]
+        },
+        {
+            step: 'Adım 9',
+            days: '256 - 265. Günler',
+            phase: 'TYT Dil Bilgisi Kampı',
+            items: [
+                ['TYT Dil Bilgisi Çalışması', '3 saat'],
+                ['TYT Matematik + Geometri', '1.5 saat'],
+                ['AYT Matematik + Geometri', '1.5 saat'],
+                ['Paragraf', '1 saat'],
+                ['TYT - AYT Fizik Rutin', '1 saat'],
+                ['TYT - AYT Kimya Rutin', '1 saat'],
+                ['TYT - AYT Biyoloji Rutin', '1 saat']
+            ]
+        },
+        {
+            step: 'Adım 10',
+            days: '266 - 275. Günler',
+            phase: 'TYT Sosyal Kampı',
+            items: [
+                ['TYT Sosyal Çalışması', '3 saat'],
+                ['TYT Matematik + Geometri', '1.5 saat'],
+                ['AYT Matematik + Geometri', '1.5 saat'],
+                ['TYT Türkçe Rutin', '1 saat'],
+                ['TYT - AYT Fizik Rutin', '1 saat'],
+                ['TYT - AYT Kimya Rutin', '1 saat'],
+                ['TYT - AYT Biyoloji Rutin', '1 saat']
+            ]
+        },
+        {
+            step: 'Sınava Kadar',
+            days: '276 - 365. Günler',
+            phase: 'Deneme & Analiz & Eksik Kapama',
+            items: [
+                ['TYT Genel Denemesi +Analiz', '4 saat'],
+                ['AYT Genel Denemesi +Analiz', '4 saat'],
+                ['Eksik Kapama & Geliştirme Çalışması', '2 saat']
+            ]
+        }
+    ];
+
+    function subjectType(name) {
+        const n = name.toLowerCase();
+        if (n.includes('paragraf')) return 'paragraf';
+        if (n.includes('fizik') || n.includes('kimya') || n.includes('biyoloji')) return 'fen';
+        if (n.includes('sosyal') || n.includes('türkçe') || n.includes('dil bilgisi')) return 'sosyal';
+        if (n.includes('deneme') || n.includes('eksik kapama') || n.includes('analiz')) return 'deneme';
+        if (n.includes('ayt')) return 'ayt';
+        if (n.includes('matematik') || n.includes('geometri')) return 'mat';
+        return 'deneme';
+    }
+
+    function buildZigBlocks(count) {
+        const blocks = [];
+        let i = 0;
+        let rtl = false;
+
+        while (i < count) {
+            if (blocks.length === 0) {
+                const items = [];
+                while (items.length < 3 && i < count) items.push(i++);
+                blocks.push({ rtl: false, items });
+                continue;
+            }
+
+            const items = [];
+            while (items.length < 3 && i < count) items.push(i++);
+            blocks.push({ rtl, items });
+            rtl = !rtl;
+        }
+
+        return blocks;
+    }
+
+    function createCard(block) {
+        const card = document.createElement('article');
+        card.className = 'roadmap-card';
+
+        const header = document.createElement('header');
+        header.className = 'roadmap-header';
+        header.innerHTML = `
+            <span class="step">${block.step}</span>
+            <h2 class="phase">${block.phase}</h2>
+            <span class="days">${block.days}</span>
+        `;
+
+        const list = document.createElement('ul');
+        list.className = 'roadmap-list';
+
+        block.items.forEach(([subject, duration]) => {
+            const li = document.createElement('li');
+            li.className = 'roadmap-item';
+            li.dataset.subject = subjectType(subject);
+            li.innerHTML = `
+                <span class="accent" aria-hidden="true"></span>
+                <span class="subject">${subject}</span>
+                <span class="duration">${duration}</span>
+            `;
+            list.appendChild(li);
+        });
+
+        card.appendChild(header);
+        card.appendChild(list);
+        return card;
+    }
+
+    function appendRow(parent, indices, rtl) {
+        const row = document.createElement('div');
+        row.className = 'zig-row';
+
+        const ordered = rtl ? [...indices].reverse() : indices;
+
+        ordered.forEach((idx, pos) => {
+            if (pos > 0) {
+                const h = document.createElement('div');
+                h.className = 'connector-h';
+                h.setAttribute('aria-hidden', 'true');
+                row.appendChild(h);
+            }
+            row.appendChild(createCard(steps[idx]));
+        });
+
+        parent.appendChild(row);
+    }
+
+    function appendVertical(parent, align) {
+        const wrap = document.createElement('div');
+        wrap.className = `connector-v-wrap align-${align}`;
+        const line = document.createElement('div');
+        line.className = 'connector-v';
+        line.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(line);
+        parent.appendChild(wrap);
+    }
+
+    const roadmap = document.getElementById('roadmap');
+    const zigBlocks = buildZigBlocks(steps.length);
+
+    zigBlocks.forEach((block, blockIdx) => {
+        const segment = document.createElement('div');
+        segment.className = 'zig-block';
+
+        if (blockIdx > 0) {
+            const align = zigBlocks[blockIdx - 1].rtl ? 'left' : 'right';
+            appendVertical(segment, align);
+        }
+
+        appendRow(segment, block.items, block.rtl);
+        roadmap.appendChild(segment);
+    });
+
+    function setTheme(light) {
+        document.documentElement.classList.toggle('light', light);
+        localStorage.setItem('todo-theme', light ? 'light' : 'dark');
+    }
+
+    function toggleTheme() {
+        setTheme(!document.documentElement.classList.contains('light'));
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'm') toggleTheme();
+    });
+
+    if (localStorage.getItem('todo-theme') === 'light') {
+        setTheme(true);
+    }
+</script>
+
+</body>
+</html>
