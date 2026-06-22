@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stacking Layers Animation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 80%, #1a1020 0%, #050508 45%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .layer {
+            width: 340px;
+            height: 52px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, var(--light) 0%, var(--mid) 100%);
+            box-shadow:
+                0 4px 16px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            animation: stackIn 1.15s cubic-bezier(0.33, 0, 0.15, 1) forwards;
+            animation-delay: calc(0.4s + var(--i) * 0.6s);
+        }
+
+        .layer-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.95);
+            letter-spacing: 0.04em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            padding: 0 14px;
+        }
+
+        @keyframes stackIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-52px);
+            }
+            25% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floor-glow {
+            position: absolute;
+            bottom: 18%;
+            left: 50%;
+            width: 420px;
+            height: 120px;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse, rgba(229, 57, 53, 0.22) 0%, transparent 70%);
+            pointer-events: none;
+            opacity: 0;
+            animation: glowIn 1s ease forwards;
+            animation-delay: 0.2s;
+        }
+
+        @keyframes glowIn {
+            to { opacity: 1; }
+        }
+
+        .replay-hint {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="floor-glow" aria-hidden="true"></div>
+
+<div class="stack" id="stack"></div>
+
+<p class="replay-hint">Press R to replay</p>
+
+<script>
+    const layers = [
+        { label: '0 | Temel Atma' },
+        { label: '1 | TYT Matematik' },
+        { label: '2 | Geometri' },
+        { label: '3 | AYT Matematik' },
+        { label: '4 | Fizik' },
+        { label: '5 | Kimya' },
+        { label: '6 | Biyoloji' },
+        { label: '7 | Deneme & Analiz' }
+    ];
+
+    const stack = document.getElementById('stack');
+    const floorGlow = document.querySelector('.floor-glow');
+
+    function spectrumColors(index, total) {
+        const t = index / (total - 1);
+        const hue = t * 272;
+        const saturation = 82 - t * 18;
+        const midL = 48;
+        const lightL = 68;
+        return {
+            light: `hsl(${hue}, ${saturation}%, ${lightL}%)`,
+            mid: `hsl(${hue}, ${saturation + 2}%, ${midL}%)`,
+            glow: `hsla(${hue}, ${saturation}%, ${midL}%, 0.24)`
+        };
+    }
+
+    function buildStack() {
+        stack.innerHTML = '';
+        layers.forEach((layer, i) => {
+            const colors = spectrumColors(i, layers.length);
+            const el = document.createElement('div');
+            el.className = 'layer';
+            el.style.setProperty('--i', String(i));
+            el.style.setProperty('--light', colors.light);
+            el.style.setProperty('--mid', colors.mid);
+            el.innerHTML = `<span class="layer-label">${layer.label}</span>`;
+            stack.appendChild(el);
+        });
+
+        const base = spectrumColors(0, layers.length);
+        floorGlow.style.background = `radial-gradient(ellipse, ${base.glow} 0%, transparent 70%)`;
+    }
+
+    function replay() {
+        buildStack();
+        void stack.offsetWidth;
+    }
+
+    buildStack();
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'r') replay();
+    });
+</script>
+
+</body>
+</html>
